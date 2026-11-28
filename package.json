@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "@semiont/sdk": "^0.7.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.7",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   }
