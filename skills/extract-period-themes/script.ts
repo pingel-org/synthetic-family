@@ -25,7 +25,9 @@
  * Usage: tsx skills/extract-period-themes/script.ts [--interactive]
  */
 
-import { SemiontSession, InMemorySessionStorage, httpKb, getAnnotationExactText, getCommentText, type ResourceId } from '@semiont/sdk';
+import { getAnnotationExactText, getCommentText, type ResourceId } from '@xynolog/sdk';
+import { byteSourceOf } from '@xynolog/core';
+import { openSession } from '../../src/session.js';
 import { confirm, close as closeInteractive } from '../../src/interactive.js';
 
 const DEFAULT_INSTRUCTIONS =
@@ -45,25 +47,11 @@ function slugify(text: string): string {
 }
 
 async function main(): Promise<void> {
-  const gateway = new URL(process.env.SEMIONT_API_URL ?? 'http://localhost:4000');
-  const opened = await SemiontSession.signInDevice({
-    kb: httpKb({
-      id: 'synthetic-family-extract-period-themes',
-      label: 'synthetic-family extract-period-themes',
-      host: gateway.hostname,
-      port: Number(gateway.port) || 4000,
-      protocol: gateway.protocol === 'https:' ? 'https' : 'http',
-    }),
-    storage: new InMemorySessionStorage(),
-    onCode: ({ verificationUri, verificationUriComplete, userCode }) => {
-      console.error(`Approve this script at ${verificationUriComplete ?? verificationUri}`);
-      if (!verificationUriComplete) console.error(`Code: ${userCode}`);
-    },
-  });
-  const semiont = opened.session.client;
+  const opened = await openSession('extract-period-themes');
+  const xynolog = opened.session.client;
 
   try {
-    const all = (await semiont.browse.resources({ limit: 1000 }).fresh()).resources;
+    const all = (await xynolog.browse.resources({ limit: 1000 }).fresh()).resources;
     const bioResources = all.filter((r) =>
       (r.entityTypes ?? []).some(
         (t) => t === 'Biography' || t === 'Subject' || t === 'Letter' || t === 'Diary' || t === 'Memoir',
@@ -90,7 +78,7 @@ async function main(): Promise<void> {
     // Pass 1: discovery — comment on thematic spans, each comment a theme label.
     for (const r of bioResources) {
       const rId = r['@id'];
-      const done = await semiont.mark.delegate(rId, { motivation: 'commenting', instructions: INSTRUCTIONS });
+      const done = await xynolog.mark.delegate(rId, { motivation: 'commenting', instructions: INSTRUCTIONS });
       const n = done.result && 'persisted' in done.result ? done.result.persisted : 0;
       console.log(`  ${rId}: ${n} thematic spans`);
     }
@@ -101,7 +89,7 @@ async function main(): Promise<void> {
 
     for (const r of bioResources) {
       const rId = r['@id'];
-      const annotations = await semiont.browse.annotations(rId).fresh();
+      const annotations = await xynolog.browse.annotations(rId).fresh();
       for (const ann of annotations) {
         if (ann.motivation !== 'commenting') continue;
         const label = getCommentText(ann)?.trim().toLowerCase();
@@ -118,7 +106,7 @@ async function main(): Promise<void> {
     if (themesByLabel.size > 0) {
       const discovered = Array.from(themesByLabel.keys());
       console.log(`Declaring ${discovered.length} discovered period-theme labels via frame...`);
-      await semiont.frame.addEntityTypes(discovered);
+      await xynolog.frame.addEntityTypes(discovered);
     }
 
     let synthesized = 0;
@@ -137,9 +125,9 @@ async function main(): Promise<void> {
       if (examples.length > 25) lines.push(`- … and ${examples.length - 25} more.`);
       const body = lines.join('\n') + '\n';
 
-      const { resourceId } = await semiont.yield.resource({
+      const { resourceId } = await xynolog.yield.resource({
         name: `Theme: ${label}`,
-        file: Buffer.from(body, 'utf-8'),
+        file: byteSourceOf(Buffer.from(body, 'utf-8')),
         format: 'text/markdown',
         entityTypes: ['Theme', label],
         storageUri: `file://generated/theme-${slugify(label)}.md`,

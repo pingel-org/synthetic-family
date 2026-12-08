@@ -8,7 +8,8 @@
  * Usage: tsx skills/ingest-corpus/script.ts [--interactive]
  */
 
-import { SemiontSession, InMemorySessionStorage, httpKb } from '@semiont/sdk';
+import { byteSourceOf } from '@xynolog/core';
+import { openSession } from '../../src/session.js';
 import { discoverCorpus, readForUpload, type CorpusFile } from '../../src/files.js';
 import { confirm, close as closeInteractive, isInteractive } from '../../src/interactive.js';
 
@@ -102,36 +103,22 @@ async function main(): Promise<void> {
     return;
   }
 
-  const gateway = new URL(process.env.SEMIONT_API_URL ?? 'http://localhost:4000');
-  const opened = await SemiontSession.signInDevice({
-    kb: httpKb({
-      id: 'synthetic-family-ingest-corpus',
-      label: 'synthetic-family ingest-corpus',
-      host: gateway.hostname,
-      port: Number(gateway.port) || 4000,
-      protocol: gateway.protocol === 'https:' ? 'https' : 'http',
-    }),
-    storage: new InMemorySessionStorage(),
-    onCode: ({ verificationUri, verificationUriComplete, userCode }) => {
-      console.error(`Approve this script at ${verificationUriComplete ?? verificationUri}`);
-      if (!verificationUriComplete) console.error(`Code: ${userCode}`);
-    },
-  });
-  const semiont = opened.session.client;
+  const opened = await openSession('ingest-corpus');
+  const xynolog = opened.session.client;
 
   try {
     // Declare this KB's entity-type vocabulary via frame. Idempotent.
     console.log(`Declaring ${KB_ENTITY_TYPES.length} entity types via frame...`);
-    await semiont.frame.addEntityTypes(KB_ENTITY_TYPES);
+    await xynolog.frame.addEntityTypes(KB_ENTITY_TYPES);
 
     let created = 0;
     let failed = 0;
     for (const file of files) {
       try {
         const buffer = readForUpload(file, repoRoot);
-        const { resourceId } = await semiont.yield.resource({
+        const { resourceId } = await xynolog.yield.resource({
           name: file.name,
-          file: buffer,
+          file: byteSourceOf(buffer),
           format: file.format,
           entityTypes: file.entityTypes,
           storageUri: file.storageUri,

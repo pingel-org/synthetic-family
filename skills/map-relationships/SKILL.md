@@ -25,7 +25,7 @@ The skill **only promotes Person spans that the source documents actually contai
      - Wikipedia URL (if the search returns one — typically for HistoricalFigure-typed people).
      - **Find a Grave**: a pre-supplied memorial URL if the source bio frontmatter or body contains one (`memorial: https://www.findagrave.com/memorial/12345`); otherwise a deterministic *search URL* the user can follow manually.
    - Bind every annotation in the cluster to the resolved/synthesized resource.
-4. Relationships (kinship, employment, military service, neighbors) are not found by a job, and a linking job takes no instructions. Deciding that a passage relates two people is yours, reading the passage as the assistant, or the user's. The method, and the script that records what you decided, are the [`semiont-relate`](https://github.com/The-AI-Alliance/semiont/tree/main/docs/builder/skills/semiont-relate) skill's: a relationship is a Relationship resource the establishing passage is bound to.
+4. Relationships (kinship, employment, military service, neighbors) are not found by a job, and a linking job takes no instructions. Deciding that a passage relates two people is yours, reading the passage as the assistant, or the user's. The method, and the script that records what you decided, are the [`xynolog-relate`](https://github.com/xynolog/docs/tree/main/builder/skills/xynolog-relate) skill's: a relationship is a Relationship resource the establishing passage is bound to.
 
 ## SDK verbs
 
@@ -63,13 +63,13 @@ Before promoting Person clusters: `confirm` after showing the cluster count, wit
 HOST_ADDR=$(container run --rm node:24-alpine sh -c "ip route | awk '/default/{print \$3}'" 2>/dev/null | tr -d '[:space:]')
 
 container run --rm -v "$(pwd):/work" -w /work \
-  -e SEMIONT_API_URL=http://${HOST_ADDR}:4000 \
+  -e XYNOLOG_API_URL=http://${HOST_ADDR}:4000 \
   -e MATCH_THRESHOLD=30 \
   node:24-alpine \
   sh -c 'npm ci --no-audit --no-fund && npx tsx skills/map-relationships/script.ts'
 ```
 
-The script prints an address: open it in a browser and approve the sign-in. [Signing in](https://github.com/The-AI-Alliance/semiont/blob/main/docs/builder/SIGN-IN.md) has the other ways a script can sign in.
+The script prints an address: open it in a browser and approve the sign-in. [Signing in](https://github.com/xynolog/docs/blob/main/builder/SIGN-IN.md) has the other ways a script can sign in.
 
 (See [`ingest-corpus`'s "Run it"](../ingest-corpus/SKILL.md#run-it) for networking notes.)
 

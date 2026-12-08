@@ -37,12 +37,12 @@ Before pass 1: `confirm` after showing the target count. (No second checkpoint b
 HOST_ADDR=$(container run --rm node:24-alpine sh -c "ip route | awk '/default/{print \$3}'" 2>/dev/null | tr -d '[:space:]')
 
 container run --rm -v "$(pwd):/work" -w /work \
-  -e SEMIONT_API_URL=http://${HOST_ADDR}:4000 \
+  -e XYNOLOG_API_URL=http://${HOST_ADDR}:4000 \
   node:24-alpine \
   sh -c 'npm ci --no-audit --no-fund && npx tsx skills/extract-period-themes/script.ts'
 ```
 
-The script prints an address: open it in a browser and approve the sign-in. [Signing in](https://github.com/The-AI-Alliance/semiont/blob/main/docs/builder/SIGN-IN.md) has the other ways a script can sign in.
+The script prints an address: open it in a browser and approve the sign-in. [Signing in](https://github.com/xynolog/docs/blob/main/builder/SIGN-IN.md) has the other ways a script can sign in.
 
 ## Output
 

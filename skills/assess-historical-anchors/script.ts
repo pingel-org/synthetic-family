@@ -8,7 +8,8 @@
  * Usage: tsx skills/assess-historical-anchors/script.ts [<resourceId>] [--interactive]
  */
 
-import { SemiontSession, InMemorySessionStorage, httpKb, resourceId as ridBrand, type ResourceId } from '@semiont/sdk';
+import { resourceId as ridBrand, type ResourceId } from '@xynolog/sdk';
+import { openSession } from '../../src/session.js';
 import { confirm, close as closeInteractive } from '../../src/interactive.js';
 
 const DEFAULT_INSTRUCTIONS =
@@ -24,29 +25,15 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2).filter((a) => !a.startsWith('-'));
   const explicitResourceId = args[0];
 
-  const gateway = new URL(process.env.SEMIONT_API_URL ?? 'http://localhost:4000');
-  const opened = await SemiontSession.signInDevice({
-    kb: httpKb({
-      id: 'synthetic-family-assess-historical-anchors',
-      label: 'synthetic-family assess-historical-anchors',
-      host: gateway.hostname,
-      port: Number(gateway.port) || 4000,
-      protocol: gateway.protocol === 'https:' ? 'https' : 'http',
-    }),
-    storage: new InMemorySessionStorage(),
-    onCode: ({ verificationUri, verificationUriComplete, userCode }) => {
-      console.error(`Approve this script at ${verificationUriComplete ?? verificationUri}`);
-      if (!verificationUriComplete) console.error(`Code: ${userCode}`);
-    },
-  });
-  const semiont = opened.session.client;
+  const opened = await openSession('assess-historical-anchors');
+  const xynolog = opened.session.client;
 
   try {
     let targets: ResourceId[];
     if (explicitResourceId) {
       targets = [ridBrand(explicitResourceId)];
     } else {
-      const all = (await semiont.browse.resources({ limit: 1000 }).fresh()).resources;
+      const all = (await xynolog.browse.resources({ limit: 1000 }).fresh()).resources;
       targets = all
         .filter((r) =>
           (r.entityTypes ?? []).some(
@@ -76,7 +63,7 @@ async function main(): Promise<void> {
 
     let totalCreated = 0;
     for (const rId of targets) {
-      const done = await semiont.mark.delegate(rId, {
+      const done = await xynolog.mark.delegate(rId, {
         motivation: 'assessing',
         instructions: INSTRUCTIONS,
       });

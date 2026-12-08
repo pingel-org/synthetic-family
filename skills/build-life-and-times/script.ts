@@ -17,13 +17,12 @@
  */
 
 import {
-  SemiontSession,
-  InMemorySessionStorage,
-  httpKb,
   getAnnotationExactText,
   resourceId as ridBrand,
   type ResourceDescriptor,
-} from '@semiont/sdk';
+} from '@xynolog/sdk';
+import { byteSourceOf } from '@xynolog/core';
+import { openSession } from '../../src/session.js';
 import { confirm, close as closeInteractive } from '../../src/interactive.js';
 
 function slugify(text: string): string {
@@ -53,33 +52,19 @@ async function main(): Promise<void> {
       'Usage: tsx skills/build-life-and-times/script.ts <subjectResourceId> [--interactive]',
     );
     console.error(
-      '\nFind candidate Subject IDs with: semiont.browse.resources({ entityType: "Subject" })',
+      '\nFind candidate Subject IDs with: xynolog.browse.resources({ entityType: "Subject" })',
     );
     process.exit(1);
   }
 
-  const gateway = new URL(process.env.SEMIONT_API_URL ?? 'http://localhost:4000');
-  const opened = await SemiontSession.signInDevice({
-    kb: httpKb({
-      id: 'synthetic-family-build-life-and-times',
-      label: 'synthetic-family build-life-and-times',
-      host: gateway.hostname,
-      port: Number(gateway.port) || 4000,
-      protocol: gateway.protocol === 'https:' ? 'https' : 'http',
-    }),
-    storage: new InMemorySessionStorage(),
-    onCode: ({ verificationUri, verificationUriComplete, userCode }) => {
-      console.error(`Approve this script at ${verificationUriComplete ?? verificationUri}`);
-      if (!verificationUriComplete) console.error(`Code: ${userCode}`);
-    },
-  });
-  const semiont = opened.session.client;
+  const opened = await openSession('build-life-and-times');
+  const xynolog = opened.session.client;
   const subjectRId = ridBrand(subjectResourceId);
 
   try {
     let subject: ResourceDescriptor;
     try {
-      subject = await semiont.browse.resource(subjectRId).fresh();
+      subject = await xynolog.browse.resource(subjectRId).fresh();
     } catch (e) {
       console.error(`Failed to load subject resource ${subjectResourceId}:`, (e as Error).message);
       closeInteractive();
@@ -89,7 +74,7 @@ async function main(): Promise<void> {
     const subjectName = subject.name ?? subjectResourceId;
     console.log(`Building Life and Times for: ${subjectName}`);
 
-    const annotations = await semiont.browse.annotations(subjectRId).fresh();
+    const annotations = await xynolog.browse.annotations(subjectRId).fresh();
 
     const items: DatedItem[] = [];
     for (const ann of annotations) {
@@ -190,9 +175,9 @@ async function main(): Promise<void> {
 
     const body = lines.join('\n') + '\n';
 
-    const { resourceId } = await semiont.yield.resource({
+    const { resourceId } = await xynolog.yield.resource({
       name: `Life and Times of ${subjectName}`,
-      file: Buffer.from(body, 'utf-8'),
+      file: byteSourceOf(Buffer.from(body, 'utf-8')),
       format: 'text/markdown',
       entityTypes: ['LifeAndTimes', 'Aggregate'],
       storageUri: `file://generated/lifeandtimes-${slugify(subjectName)}.md`,

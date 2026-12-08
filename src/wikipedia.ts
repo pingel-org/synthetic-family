@@ -43,7 +43,7 @@ export async function wikipediaSearch(term: string): Promise<string | null> {
 
   try {
     const response = await fetch(url, {
-      headers: { 'User-Agent': 'semiont-kb-skill/1.0 (https://github.com/The-AI-Alliance/semiont)' },
+      headers: { 'User-Agent': 'xynolog-kb-skill/1.0 (https://github.com/xynolog/sdk)' },
     });
     if (!response.ok) {
       writeFileSync(cacheFile, JSON.stringify({ url: null, ts: Date.now() }));

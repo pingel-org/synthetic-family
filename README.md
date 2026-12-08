@@ -21,7 +21,7 @@ All content is fictional and should not be used as actual historical references.
 
 ## Skills
 
-This repo ships eleven skills that build a layered family / local-history KB on top of the Semiont SDK. See [AGENTS.md](AGENTS.md) for the full design discussion.
+This repo ships eleven skills that build a layered family / local-history KB on top of the Xynolog SDK. See [AGENTS.md](AGENTS.md) for the full design discussion.
 
 | Skill | What it does |
 |---|---|
@@ -39,13 +39,13 @@ This repo ships eleven skills that build a layered family / local-history KB on 
 
 ## Quick Start
 
-Explore this dataset using [Semiont](https://github.com/The-AI-Alliance/semiont), an open-source knowledge base platform for annotation and knowledge extraction.
+Explore this dataset using [Xynolog](https://github.com/xynolog), an open-source knowledge base platform for annotation and knowledge extraction.
 
-This repo follows the same layout and startup flow as [`semiont-template-kb`](https://github.com/The-AI-Alliance/semiont-template-kb). See its README for full setup instructions:
+This repo follows the same layout and startup flow as [`kb-template`](https://github.com/xynolog/kb-template). For setup:
 
-- [Quick Start: Local](https://github.com/The-AI-Alliance/semiont-template-kb#quick-start-local) — run the Semiont stack on your machine via `semiont start`
-- [Quick Start: Codespaces](https://github.com/The-AI-Alliance/semiont-template-kb#quick-start-codespaces) — launch a preconfigured stack in the cloud
-- [Inference Configuration](https://github.com/The-AI-Alliance/semiont-template-kb#inference-configuration) — Ollama (local) vs. Anthropic (cloud) configs
+- [Quick Start](https://github.com/xynolog/docs/blob/main/builder/QUICK-START.md) — install the launcher and run the Xynolog stack on your machine via `xynolog start`
+- [`kb-template`](https://github.com/xynolog/kb-template) — the layout this repo follows, including the codespace setup in `.devcontainer/`
+- Inference — `.xynolog/stack/inference/` holds `anthropic` (cloud) and `ollama-gemma` (local); choose one with `xynolog start --config <name>`
 
 ### Open in Codespaces
 
@@ -68,7 +68,7 @@ gh codespace ports forward 3000:3000 4000:4000 8080:8080 -c <codespace>
 Nothing creates the first account for you. The codespace brings the stack up by itself; in another terminal, create the account inside it, which prompts for the password:
 
 ```bash
-gh codespace ssh -c <codespace> -- -t 'cd /workspaces/* && semiont useradd --email you@example.com'
+gh codespace ssh -c <codespace> -- -t 'cd /workspaces/* && xynolog useradd --email you@example.com'
 ```
 
 Then open **http://localhost:3000**, add the KB in the **Knowledge Bases** panel with Host `localhost` and Port `4000`, and **Connect**: sign in at Keycloak with the email and password you just set, and give your name the first time.

@@ -11,14 +11,13 @@
  */
 
 import {
-  SemiontSession,
-  InMemorySessionStorage,
-  httpKb,
   getAnnotationExactText,
   getEntityTypes,
   type AnnotationId,
   type ResourceId,
-} from '@semiont/sdk';
+} from '@xynolog/sdk';
+import { byteSourceOf } from '@xynolog/core';
+import { openSession } from '../../src/session.js';
 import { wikipediaSearch, formatExternalReferences } from '../../src/wikipedia.js';
 import { confirm, close as closeInteractive } from '../../src/interactive.js';
 
@@ -41,26 +40,12 @@ function slugify(text: string): string {
 }
 
 async function main(): Promise<void> {
-  const gateway = new URL(process.env.SEMIONT_API_URL ?? 'http://localhost:4000');
-  const opened = await SemiontSession.signInDevice({
-    kb: httpKb({
-      id: 'synthetic-family-build-historical-context',
-      label: 'synthetic-family build-historical-context',
-      host: gateway.hostname,
-      port: Number(gateway.port) || 4000,
-      protocol: gateway.protocol === 'https:' ? 'https' : 'http',
-    }),
-    storage: new InMemorySessionStorage(),
-    onCode: ({ verificationUri, verificationUriComplete, userCode }) => {
-      console.error(`Approve this script at ${verificationUriComplete ?? verificationUri}`);
-      if (!verificationUriComplete) console.error(`Code: ${userCode}`);
-    },
-  });
-  const semiont = opened.session.client;
+  const opened = await openSession('build-historical-context');
+  const xynolog = opened.session.client;
 
   try {
     // Find biographical resources to walk for historical-event annotations
-    const all = (await semiont.browse.resources({ limit: 1000 }).fresh()).resources;
+    const all = (await xynolog.browse.resources({ limit: 1000 }).fresh()).resources;
     const bioResources = all.filter((r) =>
       (r.entityTypes ?? []).some(
         (t) => t === 'Biography' || t === 'Subject' || t === 'Letter' || t === 'Diary' || t === 'Memoir',
@@ -83,7 +68,7 @@ async function main(): Promise<void> {
     const historicalAnnotations: AnnoRef[] = [];
     for (const r of bioResources) {
       const rId = r['@id'];
-      const annotations = await semiont.browse.annotations(rId).fresh();
+      const annotations = await xynolog.browse.annotations(rId).fresh();
       for (const ann of annotations) {
         if (ann.motivation !== 'linking') continue;
         const ets = getEntityTypes(ann);
@@ -139,11 +124,11 @@ async function main(): Promise<void> {
       if (!sample) continue;
 
       // Try to match against existing HistoricalContext resources
-      const { response: context } = await semiont.gather.annotation(sample.rId, sample.annId, {
+      const { response: context } = await xynolog.gather.annotation(sample.rId, sample.annId, {
         contextWindow: 1500,
       });
 
-      const matchResult = await semiont.match.search(sample.rId, sample.annId, context, {
+      const matchResult = await xynolog.match.search(sample.rId, sample.annId, context, {
         limit: 5,
         useSemanticScoring: true,
       });
@@ -166,9 +151,9 @@ async function main(): Promise<void> {
           `Mentioned in ${anns.length} passage(s) across the corpus.\n\n` +
           externalRefs;
 
-        const { resourceId: newRId } = await semiont.yield.resource({
+        const { resourceId: newRId } = await xynolog.yield.resource({
           name: sample.text,
-          file: Buffer.from(body, 'utf-8'),
+          file: byteSourceOf(Buffer.from(body, 'utf-8')),
           format: 'text/markdown',
           entityTypes: ['HistoricalContext', ...sample.entityTypes],
           storageUri: `file://generated/historical-${slugify(sample.text)}.md`,
@@ -180,7 +165,7 @@ async function main(): Promise<void> {
 
       // Bind every annotation in this cluster to the resolved/synthesized resource
       for (const a of anns) {
-        await semiont.bind.body(a.rId, a.annId, [
+        await xynolog.bind.body(a.rId, a.annId, [
           {
             op: 'add',
             item: { type: 'SpecificResource', source: targetResourceId, purpose: 'linking' },

@@ -1,6 +1,6 @@
 # AGENTS.md — synthetic-family (and any family / local-history KB)
 
-This is a family / local-history Semiont knowledge base. The corpus is biographical narratives, photographs, and curated historical-context articles. The skills detect people, places, events, and dates from those documents and build out a real-world historical-context layer around them, with Wikipedia citations and (for users with real data) Find a Grave search URLs.
+This is a family / local-history Xynolog knowledge base. The corpus is biographical narratives, photographs, and curated historical-context articles. The skills detect people, places, events, and dates from those documents and build out a real-world historical-context layer around them, with Wikipedia citations and (for users with real data) Find a Grave search URLs.
 
 If you're an AI assistant working in this repo, this file is your orientation. The skills are **corpus-generic** — drop a different family / local-history corpus into the same directory layout and they work without modification.
 
@@ -11,12 +11,12 @@ If you're an AI assistant working in this repo, this file is your orientation. T
 - **`photos/`** — photographs (`.jpg`, etc.). Ingested as binary Photograph resources.
 - **`data/`** — bulk source files (census excerpts, registry exports, etc.) if any. Optional.
 - **`src/`** — small helper modules:
-  - `src/sdk.ts` — shared SemiontClient connect helper
+  - `src/session.ts` — device sign-in and the session every skill opens (`openSession`)
   - `src/files.ts` — corpus file discovery and classification
   - `src/wikipedia.ts` — Wikipedia URL lookups + "External references" formatting (cached locally to `.cache/wikipedia/`)
   - `src/findagrave.ts` — Find a Grave search URL builder, memorial-URL extraction
   - `src/interactive.ts` — `confirm` / `pick` / `preview` helpers for tier-3 interactive checkpoints
-- **`skills/`** — eleven skills, each shipping a `SKILL.md` (orientation + frontmatter for skill-aware tools like Claude Code) plus a `script.ts` that uses `@semiont/sdk` against the running stack.
+- **`skills/`** — eleven skills, each shipping a `SKILL.md` (orientation + frontmatter for skill-aware tools like Claude Code) plus a `script.ts` that uses `@xynolog/sdk` against the running stack.
 
 | Skill | What it does | New SDK verbs |
 |---|---|---|
@@ -46,7 +46,7 @@ Working historical and genealogical research usually involves several braided ac
 6. **Era contextualization** — broader historical patterns the subject participated in.
 7. **Local history connection** — how a personal life intersects with town / county / regional history.
 
-The Semiont SDK is well-suited for the entity, place, event, relationship, and contextualization work. The skills below are organized to demonstrate that.
+The Xynolog SDK is well-suited for the entity, place, event, relationship, and contextualization work. The skills below are organized to demonstrate that.
 
 ## Important constraint: the skills do NOT invent biographical subjects
 
@@ -105,44 +105,44 @@ For a corpus from a different period (e.g., a 20th-century immigration archive o
 
 ## Working in containers — do not install npm packages on the host
 
-This template assumes a containerized workflow. The stack runs in containers (`semiont start` brings it up); the skills run in containers too. There is **no need** to install Node, the SDK, or any other tooling on the host machine.
+This template assumes a containerized workflow. The stack runs in containers (`xynolog start` brings it up); the skills run in containers too. There is **no need** to install Node, the SDK, or any other tooling on the host machine.
 
 Each skill's `SKILL.md` shows a `container run` invocation that:
 
 1. Mounts the repo as `/work` inside a throwaway `node:24-alpine` container.
-2. Installs `@semiont/sdk` and `tsx` *inside* the container.
+2. Installs `@xynolog/sdk` and `tsx` *inside* the container.
 3. Runs the skill's `script.ts` against the env-configured stack.
 
 Apple Container, Docker, and Podman all accept the same `run --rm -v ... -w ... <image> <cmd>` form. The skills show `container run` (Apple's CLI); substitute `docker run` or `podman run` as needed. See [`skills/ingest-corpus/SKILL.md`](skills/ingest-corpus/SKILL.md) for the full networking discussion (the `HOST_ADDR` discovery probe).
 
 ## Stack setup
 
-Before running any skill, the Semiont stack must be up. Two paths:
+Before running any skill, the Xynolog stack must be up. Two paths:
 
-### Local: `semiont start`
-
-```bash
-brew install the-ai-alliance/semiont/semiont   # once
-semiont start
-```
-
-Then create the admin user you'll sign in with:
+### Local: `xynolog start`
 
 ```bash
-semiont useradd --email admin@example.com --admin
+brew install xynolog/xynolog/xynolog   # once
+xynolog start
 ```
 
-Flags: `--config anthropic` for cloud inference (requires `ANTHROPIC_API_KEY`), `--no-observe` to skip the Jaeger sidecar (on by default; traces at http://localhost:16686), `--runtime` to force a container runtime. `--config`/`--runtime` are sticky — a bare `semiont start` repeats the last explicitly-passed values. `--help` lists all options.
+Then create the account you'll sign in with (it prompts for the password):
+
+```bash
+xynolog useradd --email you@example.com
+```
+
+Flags: `--config anthropic` for cloud inference (requires `ANTHROPIC_API_KEY`), `--no-observe` to skip the Jaeger sidecar (on by default; traces at http://localhost:16686), `--runtime` to force a container runtime. `--config`/`--runtime` are sticky — a bare `xynolog start` repeats the last explicitly-passed values. `--help` lists all options.
 
 ### Codespaces
 
-From your machine, `semiont start --runtime codespace --repo pingel-org/synthetic-family` creates or resumes the codespace, waits for the stack (which the codespace's own launcher runs), and forwards the KB (4000) and its Keycloak (8080), or the next free ports it prints. No account is created — make the first one; it prompts for the password:
+From your machine, `xynolog start --runtime codespace --repo pingel-org/synthetic-family` creates or resumes the codespace, waits for the stack (which the codespace's own launcher runs), and forwards the KB (4000) and its Keycloak (8080), or the next free ports it prints. No account is created — make the first one; it prompts for the password:
 
 ```bash
-semiont useradd --repo pingel-org/synthetic-family --email you@example.com
+xynolog useradd --repo pingel-org/synthetic-family --email you@example.com
 ```
 
-`semiont stop --repo pingel-org/synthetic-family` stops the codespace; add `--delete` to destroy it.
+`xynolog stop --repo pingel-org/synthetic-family` stops the codespace; add `--delete` to destroy it.
 
 ## Parameterization and interactivity
 
@@ -152,9 +152,9 @@ Skills are parameterized in three tiers.
 
 | Var | Purpose |
 |---|---|
-| `SEMIONT_API_URL` | Gateway URL (default `http://localhost:4000`) |
+| `XYNOLOG_API_URL` | Gateway URL (default `http://localhost:4000`) |
 
-A skill signs in by the device grant: it prints an address, and a person approves in a browser. No password passes through the script. [Signing in](https://github.com/The-AI-Alliance/semiont/blob/main/docs/builder/SIGN-IN.md) has the other ways a script can sign in.
+A skill signs in by the device grant: it prints an address, and a person approves in a browser. No password passes through the script. [Signing in](https://github.com/xynolog/docs/blob/main/builder/SIGN-IN.md) has the other ways a script can sign in.
 
 ### Tier 2 — skill-invocation parameters
 
@@ -172,8 +172,8 @@ Tier-2 env vars can pre-answer tier-3 prompts (e.g., `MATCH_THRESHOLD=25` pre-an
 
 | Where | What |
 |---|---|
-| [`@semiont/sdk` README](https://github.com/The-AI-Alliance/semiont/tree/main/packages/sdk) | The TypeScript surface — eight verbs (frame, yield, mark, match, bind, gather, browse, beckon) plus admin/auth/job. |
-| [SDK Usage docs](https://github.com/The-AI-Alliance/semiont/blob/main/docs/builder/Usage.md) | Cache semantics, reactive model, state units, error handling. |
-| [Semiont protocol docs](https://github.com/The-AI-Alliance/semiont/tree/main/docs/protocol) | The eight-flow framing. |
-| [Semiont protocol skills](https://github.com/The-AI-Alliance/semiont/tree/main/docs/builder/skills) | Reference skill packs — `semiont-wiki`, `semiont-comment`, `semiont-highlight`, etc. The patterns in this repo borrow from these. |
+| [`@xynolog/sdk` README](https://github.com/xynolog/sdk/tree/main/typescript/sdk) | The TypeScript surface — eight verbs (frame, yield, mark, match, bind, gather, browse, beckon) plus admin/auth/job. |
+| [SDK Usage docs](https://github.com/xynolog/docs/blob/main/builder/Usage.md) | Cache semantics, reactive model, state units, error handling. |
+| [Xynolog protocol flows](https://github.com/xynolog/protocol/tree/main/contract/flows) | The eight-flow framing. |
+| [Xynolog builder skills](https://github.com/xynolog/docs/tree/main/builder/skills) | Reference skill packs — `xynolog-wiki`, `xynolog-comment`, `xynolog-highlight`, etc. The patterns in this repo borrow from these. |
 | [.plans/HISTORY-SKILLS.md](.plans/HISTORY-SKILLS.md) | The full design plan for these skills. |

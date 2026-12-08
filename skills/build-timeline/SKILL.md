@@ -37,12 +37,12 @@ Before yielding: prints the event count and asks `confirm`.
 HOST_ADDR=$(container run --rm node:24-alpine sh -c "ip route | awk '/default/{print \$3}'" 2>/dev/null | tr -d '[:space:]')
 
 container run --rm -v "$(pwd):/work" -w /work \
-  -e SEMIONT_API_URL=http://${HOST_ADDR}:4000 \
+  -e XYNOLOG_API_URL=http://${HOST_ADDR}:4000 \
   node:24-alpine \
   sh -c 'npm ci --no-audit --no-fund && npx tsx skills/build-timeline/script.ts'
 ```
 
-The script prints an address: open it in a browser and approve the sign-in. [Signing in](https://github.com/The-AI-Alliance/semiont/blob/main/docs/builder/SIGN-IN.md) has the other ways a script can sign in.
+The script prints an address: open it in a browser and approve the sign-in. [Signing in](https://github.com/xynolog/docs/blob/main/builder/SIGN-IN.md) has the other ways a script can sign in.
 
 ## Output
 
@@ -65,5 +65,5 @@ Auto-generated chronological synthesis of dated events…
 ## Guidance for the AI assistant
 
 - **Year extraction is heuristic.** Spans like "in the late 1860s" or "after the war" don't get a clean year — they end up in the Undated section. To improve, the user can hand-edit the Timeline resource or rerun after refining the date annotations.
-- **Re-running creates a new Timeline.** No deduplication. To regenerate after corpus updates, delete the prior Timeline resource via the Semiont browser.
+- **Re-running creates a new Timeline.** No deduplication. To regenerate after corpus updates, delete the prior Timeline resource via the Xynolog Browser.
 - **The Timeline depends on dated events being annotated.** If the corpus has dates that weren't captured by `mark-places-and-events`, they won't appear here. Re-run skill 3 with a tighter `ENTITY_TYPES=Date,LifeEvent,Year,DateRange` if you need to broaden coverage.

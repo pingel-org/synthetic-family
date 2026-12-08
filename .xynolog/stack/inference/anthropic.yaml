@@ -1,0 +1,21 @@
+apiVersion: xynolog.org/v1alpha1
+kind: Inference
+metadata:
+  name: anthropic
+spec:
+  providers:
+    anthropic:
+      baseURL: https://api.anthropic.com
+      apiKey: { fromEnv: ANTHROPIC_API_KEY }
+  engines:
+    actors:
+      gatherer: { provider: anthropic, model: claude-sonnet-5-5 }
+      matcher: { provider: anthropic, model: claude-sonnet-5-5 }
+    jobs:
+      mark:
+        linking: { provider: anthropic, model: claude-sonnet-5-5 }
+        highlighting: { provider: anthropic, model: claude-sonnet-5-5 }
+        assessing: { provider: anthropic, model: claude-sonnet-5-5 }
+        commenting: { provider: anthropic, model: claude-sonnet-5-5 }
+        tagging: { provider: anthropic, model: claude-sonnet-5-5 }
+      yield: { provider: anthropic, model: claude-sonnet-5-5 }

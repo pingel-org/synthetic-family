@@ -43,7 +43,7 @@ The result reads as a one-life narrative that the corpus's other layers have alr
 To find candidate subject IDs:
 
 ```typescript
-const subjects = await semiont.browse.resources({ entityType: 'Subject' });
+const subjects = await xynolog.browse.resources({ entityType: 'Subject' });
 ```
 
 ## Tier-3 interactive checkpoint
@@ -58,12 +58,12 @@ Before yielding: prints the annotation count for the subject and asks `confirm`.
 HOST_ADDR=$(container run --rm node:24-alpine sh -c "ip route | awk '/default/{print \$3}'" 2>/dev/null | tr -d '[:space:]')
 
 container run --rm -v "$(pwd):/work" -w /work \
-  -e SEMIONT_API_URL=http://${HOST_ADDR}:4000 \
+  -e XYNOLOG_API_URL=http://${HOST_ADDR}:4000 \
   node:24-alpine \
   sh -c 'npm ci --no-audit --no-fund && npx tsx skills/build-life-and-times/script.ts <subjectResourceId>'
 ```
 
-The script prints an address: open it in a browser and approve the sign-in. [Signing in](https://github.com/The-AI-Alliance/semiont/blob/main/docs/builder/SIGN-IN.md) has the other ways a script can sign in.
+The script prints an address: open it in a browser and approve the sign-in. [Signing in](https://github.com/xynolog/docs/blob/main/builder/SIGN-IN.md) has the other ways a script can sign in.
 
 (See [`ingest-corpus`'s "Run it"](../ingest-corpus/SKILL.md#run-it) for networking notes.)
 
@@ -91,5 +91,5 @@ A LifeAndTimes resource. Body shape:
 
 - **Run it per Subject.** The corpus may have multiple Subject Persons (one biography per Subject). Run `build-life-and-times` once per Subject to get a per-person narrative.
 - **Quality scales with prior layers.** Without `comment-life-context` you lose the inline exposition. Without `build-historical-context` you lose the bound HistoricalContext resources. Without `assess-historical-anchors` you lose the inflection-point flags. Run them all for the richest output.
-- **Output is editable.** The resource is markdown; the user can hand-edit it via the Semiont browser to refine the narrative voice or add additional commentary. Re-running this skill creates a new resource (no overwriting).
+- **Output is editable.** The resource is markdown; the user can hand-edit it via the Xynolog Browser to refine the narrative voice or add additional commentary. Re-running this skill creates a new resource (no overwriting).
 - **Year extraction is heuristic.** Same regex limitation as `build-timeline` — spans without a clear 4-digit year go into the Undated section. To improve, the user can hand-edit the source bio to use clearer date forms before running tier-1 skill 3.

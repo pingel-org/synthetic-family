@@ -1,7 +1,8 @@
 {
   "dependencies": {
-    "@semiont/sdk": "^0.7.0",
     "@types/node": "^26.6.6",
+    "@xynolog/core": "^0.8.3",
+    "@xynolog/sdk": "^0.8.3",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   }
