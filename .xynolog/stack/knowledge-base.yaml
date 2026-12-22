@@ -5,15 +5,15 @@ metadata:
 spec:
   logLevel: info
   gateway:
-    image: ghcr.io/xynolog/xynolog-gateway:26.12.0@sha256:5df5fa5cca430a151d64a42b25273240d4d8afe1ca5c68df4ce3c9ba4b58dc55
+    image: ghcr.io/xynolog/xynolog-gateway:26.12.1@sha256:fdc467b7e9c24de783be6e1cdd574455583a8e6d9c53a8aa5a225c4f5697148c
     resources: { limits: { memory: 2G } }
     port: 4000
     publicURL: http://localhost:4000
   dispatcher:
-    image: ghcr.io/xynolog/xynolog-dispatcher:26.12.0@sha256:c66c8c41e0c72781d6591e8e78be4a87421d3ab5cb024465355368a0ff280cd6
+    image: ghcr.io/xynolog/xynolog-dispatcher:26.12.1@sha256:b32c51217a596cc7e508f61bee6de260287250febc4a23b57f6c974f9c6a95d6
     resources: { limits: { memory: 2G } }
   archivist:
-    image: ghcr.io/xynolog/xynolog-archivist:26.12.0@sha256:d8e2d51c66842d05e8859c313c43e22551f3c4d5aff7bbd8d5640e5b01f29f1d
+    image: ghcr.io/xynolog/xynolog-archivist:26.12.1@sha256:fe4da28f57c369f27a0fcab909891bbbfcc72cf3174f64783d57c39a097d985e
     resources: { limits: { memory: 2G } }
   messaging:
     jobs: { type: jetstream }
