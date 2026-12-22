@@ -19,14 +19,14 @@ spec:
     model: nomic-embed-text
     chunking: { chunkSize: 512, overlap: 64 }
   librarian:
-    image: ghcr.io/xynolog/xynolog-librarian:26.12.0@sha256:add4c5f6ab40ac266e98319359897dd946ccf829a15760099e9b27d273072b7c
+    image: ghcr.io/xynolog/xynolog-librarian:26.12.1@sha256:2e03811877f4383efa2de4a5200fcd59c627fdc1aacb95d63fa9c81e0828fca3
     resources: { limits: { memory: 2G } }
     gather: { settleTimeoutMs: 15000 }
     search: { semanticFloor: 0.6 }
   smelter:
-    image: ghcr.io/xynolog/xynolog-smelter:26.12.0@sha256:ac552be68d035e9c35622d658725cc4557f97085bf43a91c1b506793383f8d4a
+    image: ghcr.io/xynolog/xynolog-smelter:26.12.1@sha256:1c11e20028f174eff5ab239bded362ac379d4cb8e354fdd645807ee1bea12f4d
     resources: { limits: { memory: 2G } }
     pdfsAtOnce: 1
   weaver:
-    image: ghcr.io/xynolog/xynolog-weaver:26.12.0@sha256:d086917bef43f684cd89ae32ba27b4ca238f9a2ace385332ce0757b309d69b5d
+    image: ghcr.io/xynolog/xynolog-weaver:26.12.1@sha256:f682bf3e29a431be9075dcca450ef0668a633e5f86a4712b09b48b2e59fc8bbc
     resources: { limits: { memory: 2G } }
