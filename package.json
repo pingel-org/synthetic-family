@@ -1,9 +1,9 @@
 {
   "dependencies": {
-    "@types/node": "^26.6.6",
-    "@xynolog/core": "^0.8.3",
-    "@xynolog/sdk": "^0.8.3",
-    "tsx": "^4.23.15",
+    "@types/node": "^26.6.12",
+    "@xynolog/core": "^0.8.4",
+    "@xynolog/sdk": "^0.8.4",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   }
 }
