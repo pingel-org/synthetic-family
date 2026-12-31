@@ -38,7 +38,7 @@ Before processing: prints cluster count and asks `confirm`. Per-cluster decision
 HOST_ADDR=$(container run --rm node:24-alpine sh -c "ip route | awk '/default/{print \$3}'" 2>/dev/null | tr -d '[:space:]')
 
 container run --rm -v "$(pwd):/work" -w /work \
-  -e XYNOLOG_API_URL=http://${HOST_ADDR}:4000 \
+  -e XYNOLOG_API_URL=http://${HOST_ADDR}:14000 \
   -e MATCH_THRESHOLD=30 \
   node:24-alpine \
   sh -c 'npm ci --no-audit --no-fund && npx tsx skills/build-place-articles/script.ts'

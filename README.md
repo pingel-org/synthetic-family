@@ -49,29 +49,39 @@ This repo follows the same layout and startup flow as [`kb-template`](https://gi
 
 ### Open in Codespaces
 
-Install the [GitHub CLI (`gh`)](https://cli.github.com/) if you haven't already.
+Install the `xynoros` launcher, as the [Quick Start](https://github.com/Xynoros/docs/blob/main/QUICK-START.md) says, and the [GitHub CLI (`gh`)](https://cli.github.com/).
 
 > **Before creating:** add `ANTHROPIC_API_KEY` as a [user secret](https://github.com/settings/codespaces) with this repo selected. Otherwise the stack comes up but inference is non-functional until you add the secret and rebuild the container.
 
-Create the codespace on a premium machine for more headroom during first-time setup:
+Create the codespace. The launcher waits for the stack in it, and forwards the KB and Keycloak to ports on your machine:
 
 ```bash
-gh codespace create --repo pingel-org/synthetic-family --machine premiumLinux
+xynoros start --runtime codespace --repo pingel-org/synthetic-family
 ```
 
-Forward the Browser, Gateway and Keycloak ports to your local machine and leave it running; `gh codespace create` printed the codespace's name, and `gh codespace list` shows it:
+Nothing creates the first account for you. Create it, which prompts for the password:
 
 ```bash
-gh codespace ports forward 3000:3000 4000:4000 8080:8080 -c <codespace>
+xynoros useradd --repo pingel-org/synthetic-family --email you@example.com
 ```
 
-Nothing creates the first account for you. The codespace brings the stack up by itself; in another terminal, create the account inside it, which prompts for the password:
+Then sign in. The command prints an address and a code: approve the code there with the email and password you just set, and give your name the first time:
 
 ```bash
-gh codespace ssh -c <codespace> -- -t 'cd /workspaces/* && xynoros useradd --email you@example.com'
+xynoros login --repo pingel-org/synthetic-family
 ```
 
-Then open **http://localhost:3000**, add the KB in the **Knowledge Bases** panel with Host `localhost` and Port `4000`, and **Connect**: sign in at Keycloak with the email and password you just set, and give your name the first time.
+List what the KB holds:
+
+```bash
+xynoros browse --repo pingel-org/synthetic-family
+```
+
+Stop the codespace when you are done, so that its compute stops billing:
+
+```bash
+xynoros stop --repo pingel-org/synthetic-family
+```
 
 ## License
 

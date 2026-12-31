@@ -45,7 +45,7 @@ Before the bulk upload: `confirm` shows the per-class summary and asks the user 
 HOST_ADDR=$(container run --rm node:24-alpine sh -c "ip route | awk '/default/{print \$3}'" 2>/dev/null | tr -d '[:space:]')
 
 container run --rm -v "$(pwd):/work" -w /work \
-  -e XYNOLOG_API_URL=http://${HOST_ADDR}:4000 \
+  -e XYNOLOG_API_URL=http://${HOST_ADDR}:14000 \
   node:24-alpine \
   sh -c 'npm ci --no-audit --no-fund && npx tsx skills/ingest-corpus/script.ts'
 ```
@@ -55,6 +55,8 @@ The script prints an address: open it in a browser and approve the sign-in. [Sig
 Run with `-it` (interactive TTY) and add `-e SEMIONT_INTERACTIVE=1` to enable the tier-3 confirm prompt.
 
 **Why the `HOST_ADDR` discovery probe:** `localhost` from inside a freshly-spawned container is its own loopback, not the host's. `xynoros start` uses the same trick to let Xynolog containers find their data services. Substitute `docker run` or `podman run` for `container run` if those are your runtimes.
+
+**Why port 14000:** under Apple `container` the gateway's port 4000 answers the Mac alone, and containers reach it 10000 higher. Under Docker and Podman containers use 4000 too.
 
 For Docker Desktop / Podman on macOS, replace the `HOST_ADDR` probe with `XYNOLOG_API_URL=http://host.docker.internal:4000`. For Linux Docker, `--network host` + `XYNOLOG_API_URL=http://localhost:4000` works.
 
