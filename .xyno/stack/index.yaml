@@ -1,0 +1,31 @@
+apiVersion: xynolog.org/v1alpha1
+kind: KnowledgeIndex
+metadata:
+  name: index
+spec:
+  knowledgeBase: knowledge-base
+  logLevel: info
+  graph:
+    type: neo4j
+    username: neo4j
+    image: neo4j:5.26.28-community@sha256:ff32db30b2baff97971e441b46bfd9c832c1b62c970398ef579244c06b21d357
+    resources: { limits: { memory: 2G } }
+  vectors:
+    type: qdrant
+    image: qdrant/qdrant:v1.19.1
+    resources: { limits: { memory: 1G } }
+  embedding:
+    type: ollama
+    model: nomic-embed-text
+    chunking: { chunkSize: 512, overlap: 64 }
+  librarian:
+    image: ghcr.io/xynoros/xynolog-librarian:26.12.3@sha256:99f80bcca4d875a1ae8fcab49a6e71c5085af754b302aa170ab28a0757d5ef9c
+    resources: { limits: { memory: 2G } }
+    gather: { settleTimeoutMs: 15000 }
+    search: { semanticFloor: 0.6 }
+  smelter:
+    image: ghcr.io/xynoros/xynolog-smelter:26.12.3@sha256:e5822b0f9633c9dc0a5341e79f0bc11643514d86f12da55d708b8984cf936c8c
+    resources: { limits: { memory: 2G } }
+  weaver:
+    image: ghcr.io/xynoros/xynolog-weaver:26.12.3@sha256:0515f9b62be1308fc4edb3bb21ca3f7f477d7d2d6cb7e9b02622f2962116403a
+    resources: { limits: { memory: 2G } }
