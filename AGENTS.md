@@ -6,12 +6,12 @@ If you're an AI assistant working in this repo, this file is your orientation. T
 
 ## What's here
 
-- **`bios/`** — biographical narratives (markdown). One file per Subject; skill 1 ingests each as a Subject Person resource.
+- **`bios/`** — biographical narratives (markdown). One file per Subject; skill 1 ingests each as a resource with the types `Biography` and `Subject`.
 - **`generated/`** — pre-curated historical-context articles. Skill 1 ingests them as HistoricalContext resources on day 1; skill 6 *matches* against them rather than overwriting.
 - **`photos/`** — photographs (`.jpg`, etc.). Ingested as binary Photograph resources.
 - **`data/`** — bulk source files (census excerpts, registry exports, etc.) if any. Optional.
-- **`src/`** — small helper modules:
-  - `src/session.ts` — device sign-in and the session every skill opens (`openSession`)
+- **`src/`** — small helper modules for the TypeScript skills:
+  - `src/session.ts` — device sign-in and the session each of them opens (`openSession`)
   - `src/files.ts` — corpus file discovery and classification
   - `src/wikipedia.ts` — Wikipedia URL lookups + "External references" formatting (cached locally to `.cache/wikipedia/`)
   - `src/findagrave.ts` — Find a Grave search URL builder, memorial-URL extraction
@@ -26,13 +26,17 @@ If you're an AI assistant working in this repo, this file is your orientation. T
 | [`assess-historical-anchors`](skills/assess-historical-anchors/) | Flag biography-meets-history inflection moments | `mark.delegate` (assessing) |
 | [`comment-life-context`](skills/comment-life-context/) | Add inline historical exposition | `mark.delegate` (commenting) |
 | [`build-historical-context`](skills/build-historical-context/) | Synthesize HistoricalContext resources with Wikipedia citations | `+ yield.resource`, `bind.body` |
-| [`build-place-articles`](skills/build-place-articles/) | Promote Place mentions to canonical Place resources with Wikipedia + Find a Grave URLs | `+ yield.delegate` |
-| [`map-relationships`](skills/map-relationships/) | Promote Person mentions to Person resources, attach Find a Grave search URLs | `+ yield.delegate`, `bind.body` |
+| [`build-place-articles`](skills/build-place-articles/) | Promote Place mentions to canonical Place resources with Wikipedia + Find a Grave URLs | `+ yield.resource`, `bind.body` |
+| [`map-relationships`](skills/map-relationships/) | Promote Person mentions to Person resources, attach Find a Grave search URLs | `+ yield.resource`, `bind.body` |
 | [`build-timeline`](skills/build-timeline/) | Synthesize a unified chronological Timeline resource | `+ yield.resource` |
-| [`extract-period-themes`](skills/extract-period-themes/) | Comment on recurring period concerns and synthesize a Theme resource for each | `mark.delegate` (commenting) |
+| [`extract-period-themes`](skills/extract-period-themes/) | Comment on recurring period concerns and synthesize a Theme resource for each | `mark.delegate` (commenting), `frame.addEntityTypes`, `yield.resource` |
 | [`build-life-and-times`](skills/build-life-and-times/) | Per-Subject narrative synthesis interleaving life events with historical backdrop | full pipeline composition |
 
 The four tier-1 skills are one SDK call each; the seven tier-2 skills compose `mark.delegate` + `gather` + `match` / `yield` + `bind` into pipelines that grow new structured layers (HistoricalContext, Place, Person, Timeline, Theme, LifeAndTimes).
+
+### This knowledge base, as it is
+
+The Turner corpus was loaded before `ingest-corpus` existed, so the skills' defaults do not fit it. [README.md](README.md#skills) says what follows from that. Before you run a skill here, check what is there with `xynoros browse`, and never run `ingest-corpus` on it: it would add every file again.
 
 ## What does family / local-history research involve?
 
@@ -103,17 +107,17 @@ For a corpus of 19th–early-20th-century American family biographies (like the 
 
 For a corpus from a different period (e.g., a 20th-century immigration archive or an industrial-revolution memoir collection), entirely different events, places, and themes surface — the skills are generic about what they detect.
 
-## Working in containers — do not install npm packages on the host
+## Working in containers — do not install packages on the host
 
-This template assumes a containerized workflow. The stack runs in containers (`xynoros start` brings it up); the skills run in containers too. There is **no need** to install Node, the SDK, or any other tooling on the host machine.
+This template assumes a containerized workflow. The stack runs in containers (`xynoros start` brings it up); the skills run in containers too. There is **no need** to install Node, Python, the SDK, or any other tooling on the host machine.
 
 Each skill's `SKILL.md` shows a `container run` invocation that:
 
-1. Mounts the repo as `/work` inside a throwaway `node:24-alpine` container.
-2. Installs `@xynolog/sdk` and `tsx` *inside* the container.
+1. Mounts the repo inside a throwaway container: `node:24-alpine` for a TypeScript skill, and `uv`'s image for a Python one.
+2. Installs the SDK, and what else the script needs, *inside* the container.
 3. Runs the skill's script against the env-configured stack.
 
-Apple Container, Docker, and Podman all accept the same `run --rm -v ... -w ... <image> <cmd>` form. The skills show `container run` (Apple's CLI); substitute `docker run` or `podman run` as needed. See [`skills/ingest-corpus/SKILL.md`](skills/ingest-corpus/SKILL.md) for the full networking discussion (the `HOST_ADDR` discovery probe).
+Apple Container, Docker, and Podman all accept the same `run --rm -v ... -w ... <image> <cmd>` form. The skills show `container run` (Apple's CLI); substitute `docker run` or `podman run` as needed. See [`skills/ingest-corpus/SKILL.md`](skills/ingest-corpus/SKILL.md) for the full networking discussion, including the port that containers reach the gateway on.
 
 ## Stack setup
 
@@ -152,17 +156,17 @@ Skills are parameterized in three tiers.
 
 | Var | Purpose |
 |---|---|
-| `XYNOLOG_API_URL` | Gateway URL (default `http://localhost:4000`) |
+| `XYNOLOG_API_URL` | Gateway URL (default `http://localhost:4000`, which a container cannot reach: each skill's `SKILL.md` gives the address to use) |
 
 A skill signs in by the device grant: it prints an address, and a person approves in a browser. No password passes through the script. [Signing in](https://github.com/xynolog/docs/blob/main/builder/SIGN-IN.md) has the other ways a script can sign in.
 
 ### Tier 2 — skill-invocation parameters
 
-Per-skill env vars and CLI args. Most skills accept `MATCH_THRESHOLD` (default 30) for cluster-merge / candidate binding. Tier-1 mark skills also accept `ENTITY_TYPES` to override the default type list. Instruction text for `assess-*` and `comment-*` skills is exposed as `ASSESS_INSTRUCTIONS` / `COMMENT_INSTRUCTIONS` so users can retune focus without editing TypeScript. See each skill's `SKILL.md` for specifics.
+Per-skill env vars and CLI args. Most skills accept `MATCH_THRESHOLD` (default 30) for cluster-merge / candidate binding. `mark-places-and-events` also accepts `ENTITY_TYPES` to override the default type list, and `mark-people` takes `--entity-type`. Instruction text for `assess-*` and `comment-*` skills is exposed as `ASSESS_INSTRUCTIONS` / `COMMENT_INSTRUCTIONS` so users can retune focus without editing TypeScript. See each skill's `SKILL.md` for specifics.
 
 ### Tier 3 — interactive checkpoints
 
-Off by default (batch automation works as before). Enable per-run with `--interactive` (CLI flag) or `SEMIONT_INTERACTIVE=1` (env var). Skills pause at natural decision points and show what they found / what they're about to do, letting the user steer.
+`mark-people` always stops after listing what it would do, until it is run with `--confirm`. The others run straight through unless they are given `--interactive`, in a terminal. They then pause at natural decision points and show what they found / what they're about to do, letting the user steer.
 
 The same render-what-found logic runs in non-interactive mode — output goes to logs instead of pausing for input. Visibility without blocking.
 
@@ -173,7 +177,7 @@ Tier-2 env vars can pre-answer tier-3 prompts (e.g., `MATCH_THRESHOLD=25` pre-an
 | Where | What |
 |---|---|
 | [`@xynolog/sdk` README](https://github.com/xynolog/sdk/tree/main/typescript/sdk) | The TypeScript surface — eight verbs (frame, yield, mark, match, bind, gather, browse, beckon) plus admin/auth/job. |
+| [Python SDK README](https://github.com/xynolog/sdk/blob/main/python/sdk/README.md) | The same surface in Python, which `mark-people` uses. |
 | [SDK Usage docs](https://github.com/xynolog/docs/blob/main/builder/Usage.md) | Cache semantics, reactive model, state units, error handling. |
 | [Xynolog protocol flows](https://github.com/xynolog/protocol/tree/main/contract/flows) | The eight-flow framing. |
 | [Xynolog builder skills](https://github.com/xynolog/docs/tree/main/builder/skills) | Reference skill packs — `xynolog-wiki`, `xynolog-comment`, `xynolog-highlight`, etc. The patterns in this repo borrow from these. |
-| [.plans/HISTORY-SKILLS.md](.plans/HISTORY-SKILLS.md) | The full design plan for these skills. |
