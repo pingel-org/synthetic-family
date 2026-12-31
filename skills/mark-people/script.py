@@ -18,7 +18,8 @@ from urllib.parse import urlsplit
 import yaml
 from xynolog.channels import BRIDGED_CHANNELS
 from xynolog.client import XynologClient
-from xynolog.http import session_from_kept
+from xynolog.errors import SignInError
+from xynolog.http import DeviceCode, session_from_kept, sign_in_device
 from xynolog.identifiers import ResourceId
 from xynolog.sign_in_store import FILE_NAME, SignInStore, state_dir, this_system
 from xynolog.timing import ClientTiming, TransportTiming
@@ -79,6 +80,11 @@ def saved_sign_in(repo: str | None) -> str:
     return f"local:{domain.replace(':', '-')}"
 
 
+def show_code(code: DeviceCode) -> None:
+    print(f"To sign in, open {code.verification_uri_complete or code.verification_uri}", flush=True)
+    print(f"and approve the code {code.user_code}", flush=True)
+
+
 async def main() -> None:
     parser = argparse.ArgumentParser(description="Mark every mention of a person in the biographies of a knowledge base.")
     parser.add_argument("resource", nargs="*", help="the id of a resource to read (default: every Biography and Subject)")
@@ -104,11 +110,13 @@ async def main() -> None:
         sys.exit("There is no home directory to read the saved sign-in from.")
     key = saved_sign_in(args.repo)
     kept = SignInStore(Path(directory) / FILE_NAME).entry(key)
-    if await kept.held() is None:
-        sys.exit("Nobody is signed in to this knowledge base. Run: xynoros login" + (f" --repo {args.repo}" if args.repo else ""))
-
     endpoint = HttpEndpoint.model_validate({"kind": "http", "host": gateway.hostname, "port": port, "protocol": gateway.scheme})
     kb = KbTarget(id=key, label="mark-people", endpoint=endpoint)
+    if await kept.held() is None:
+        try:
+            await sign_in_device(kb, kept, show_code, timing=TransportTiming())
+        except SignInError as error:
+            sys.exit(f"Not signed in: {error}")
     async with session_from_kept(
         kb, kept=kept, channels=BRIDGED_CHANNELS, client_timing=ClientTiming(), transport_timing=TransportTiming()
     ) as session:

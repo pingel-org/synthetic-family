@@ -11,7 +11,7 @@ The knowledge base's own worker reads the text and does the marking, with the mo
 
 ## Before you start
 
-- The knowledge base is running, and the user is signed in to it: `xynoros status`, and `xynoros login` if not.
+- The knowledge base is running: `xynoros status` says so, and `xynoros start` starts it.
 - It holds something to read. [`ingest-corpus`](../ingest-corpus/SKILL.md) puts the corpus in, and adds the entity types below.
 
 ## Steps
@@ -30,14 +30,19 @@ The names are the SDK's. Each language spells them its own way: `mark.delegate` 
 
 ## The script
 
-[`script.py`](script.py) does all of this with the [Python SDK](https://github.com/xynolog/sdk/blob/main/python/sdk/README.md). Run it with [`uv`](https://docs.astral.sh/uv/), which fetches what it needs:
+[`script.py`](script.py) does all of this with the [Python SDK](https://github.com/xynolog/sdk/blob/main/python/sdk/README.md). It runs in a container, so nothing is installed on the user's machine. From the root of the repository:
 
 ```bash
-uv run skills/mark-people/script.py              # lists what it would read, and changes nothing
-uv run skills/mark-people/script.py --confirm    # marks them
+container run --rm -v "$PWD:/kb:ro" -w /kb -v xynolog-skills:/root \
+  -e XYNOLOG_API_URL=http://192.168.64.1:14000 \
+  ghcr.io/astral-sh/uv:python3.12-bookworm-slim \
+  uv run skills/mark-people/script.py
 ```
 
-Give it resource ids to read only those, and `--entity-type Person` to look only for that; `--help` has the rest. It uses the sign-in that `xynoros login` keeps.
+That lists what it would read, and changes nothing. Add `--confirm` at the end to mark them. Give it resource ids to read only those, and `--entity-type Person` to look only for that; `--help` has the rest.
+
+- **The first run prints an address.** Give it to the user, who opens it in a browser and approves the sign-in. The volume `xynolog-skills` keeps the sign-in for later runs.
+- **The address of the knowledge base** is the one for Apple `container`. [`ingest-corpus`](../ingest-corpus/SKILL.md#run-it) has those for Docker and Podman.
 
 If you work in another language, follow the steps with [that language's SDK](https://github.com/xynolog/docs/blob/main/builder/README.md) and use the script as the example.
 
