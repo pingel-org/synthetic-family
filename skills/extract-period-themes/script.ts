@@ -28,6 +28,7 @@
 import { getAnnotationExactText, getCommentText, type ResourceId } from '@xynolog/sdk';
 import { byteSourceOf } from '@xynolog/core';
 import { openSession } from '../../src/session.js';
+import { annotationsMade } from '../../src/made.js';
 import { confirm, close as closeInteractive } from '../../src/interactive.js';
 
 const DEFAULT_INSTRUCTIONS =
@@ -79,7 +80,7 @@ async function main(): Promise<void> {
     for (const r of bioResources) {
       const rId = r['@id'];
       const done = await xynolog.mark.delegate(rId, { motivation: 'commenting', instructions: INSTRUCTIONS });
-      const n = done.result && 'persisted' in done.result ? done.result.persisted : 0;
+      const n = annotationsMade(done);
       console.log(`  ${rId}: ${n} thematic spans`);
     }
 

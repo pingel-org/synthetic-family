@@ -10,6 +10,7 @@
 
 import { resourceId as ridBrand, type ResourceId } from '@xynolog/sdk';
 import { openSession } from '../../src/session.js';
+import { annotationsMade } from '../../src/made.js';
 import { confirm, close as closeInteractive } from '../../src/interactive.js';
 
 const DEFAULT_INSTRUCTIONS =
@@ -67,7 +68,7 @@ async function main(): Promise<void> {
         motivation: 'assessing',
         instructions: INSTRUCTIONS,
       });
-      const n = done.result && 'persisted' in done.result ? done.result.persisted : 0;
+      const n = annotationsMade(done);
       totalCreated += n;
       console.log(`  ${rId}: ${n} historical anchors flagged`);
     }

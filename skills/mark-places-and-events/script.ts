@@ -9,6 +9,7 @@
 
 import { entityType, resourceId as ridBrand, type ResourceId } from '@xynolog/sdk';
 import { openSession } from '../../src/session.js';
+import { annotationsMade } from '../../src/made.js';
 import { confirm, close as closeInteractive } from '../../src/interactive.js';
 
 const ENTITY_TYPES = (
@@ -88,7 +89,7 @@ async function main(): Promise<void> {
         motivation: 'linking',
         entityTypes: ENTITY_TYPES,
       });
-      const n = done.result && 'persisted' in done.result ? done.result.persisted : 0;
+      const n = annotationsMade(done);
       totalCreated += n;
       console.log(`  ${rId}: ${n} new annotations`);
     }
