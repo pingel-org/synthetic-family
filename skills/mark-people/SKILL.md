@@ -1,62 +1,48 @@
 ---
 name: mark-people
-description: Detect Person mentions across biographical resources, including descriptive references like "his father" or "the schoolteacher". Tags spans for promotion to canonical Person resources by skill 8.
-disable-model-invocation: false
-user-invocable: true
-allowed-tools: Bash, Read, Write
+description: Mark every mention of a person in the biographies of a Xynolog knowledge base, by name or by description ("his father", "the schoolteacher"). Use it when someone wants to find, tag or index the people in a family or local-history corpus, or before linking those people to pages of their own.
 ---
 
-You are helping the user detect Person mentions in a family / local-history corpus.
+# Mark the people in a corpus
 
-This is one of four tier-1 marking skills (the others are `mark-places-and-events`, `assess-historical-anchors`, `comment-life-context`). Each one is a thin wrapper around a single `mark.delegate` call.
+Each mention of a person becomes an annotation on the passage: a reference that says what kind of person it names, and does not yet say which one. [`map-relationships`](../map-relationships/SKILL.md) does that afterwards.
 
-## What it does
+The knowledge base's own worker reads the text and does the marking, with the model the knowledge base is set up with. You ask for the work and report on it.
 
-For each Biography / Subject resource in the corpus (or one specific resource passed as a CLI arg), runs `mark.delegate` with motivation `linking`, `includeDescriptiveReferences: true`, and a configured list of person-related entity types. Tags both formal-name spans ("Margaret Hale", "Justice Smith") and anaphoric mentions ("his father", "the schoolteacher", "the visiting cousin").
+## Before you start
 
-The annotations are unresolved — they record what kind of entity each span refers to, but don't yet link to a canonical Person resource. Skill 8 (`map-relationships`) does that promotion.
+- The knowledge base is running, and the user is signed in to it: `xynoros status`, and `xynoros login` if not.
+- It holds something to read. [`ingest-corpus`](../ingest-corpus/SKILL.md) puts the corpus in, and adds the entity types below.
 
-## SDK verbs
+## Steps
 
-- `browse.resources` — find Biography/Subject targets (when no resourceId arg)
-- `mark.delegate({ motivation: 'linking', includeDescriptiveReferences: true, entityTypes: [...] })`
+The names are the SDK's. Each language spells them its own way: `mark.delegate` is the same call in all of them.
 
-## Parameters
+1. **Choose what to read.** By default, every resource with the entity type `Biography` or `Subject`: list them with `browse.resources`. If the user named one, read only that.
+2. **Choose what to look for.** By default, these entity types: `Person`, `Subject`, `Relative`, `Acquaintance`, `HistoricalFigure`. `Person` alone is enough for a quick pass. Check them against `browse.entityTypes`: a job that names a type the knowledge base does not have is refused.
+3. **Show the user both lists, and wait for a yes.** Every resource costs a call to a model, and the marks go into a permanent record.
+4. **Ask for one job for each resource,** with `mark.delegate`:
+   - `motivation`: `linking`
+   - `entityTypes`: the types from step 2
+   - `includeDescriptiveReferences`: `true`, so that "his father" is marked and not only "Elias Turner"
+5. **Wait for each job, and read what it says.** `made.annotations` is how many marks the record has gained. A `result` with `declined` means the text could not be read, and gives the reason: say so, and do not count it as nothing found.
+6. **Report** the number for each resource and in all, and name any that could not be read.
 
-| Parameter | Type | Default | Purpose |
-|---|---|---|---|
-| `<resourceId>` | CLI arg (optional) | all Biography/Subject resources | Scope to a single resource |
-| `ENTITY_TYPES` | env var | `Person,Subject,Relative,Acquaintance,HistoricalFigure` | Override or extend the type list |
+## The script
 
-## Tier-3 interactive checkpoint
-
-Before the run: prints the resource count, target list, and entity-type list, then `confirm`s. Lets the user catch a bad `ENTITY_TYPES` override before paying for detection.
-
-## Run it
-
-**Prerequisite: `ingest-corpus` has been run.** See [AGENTS.md › Stack setup](../../AGENTS.md#stack-setup) for stack startup.
+[`script.py`](script.py) does all of this with the [Python SDK](https://github.com/xynolog/sdk/blob/main/python/sdk/README.md). Run it with [`uv`](https://docs.astral.sh/uv/), which fetches what it needs:
 
 ```bash
-HOST_ADDR=$(container run --rm node:24-alpine sh -c "ip route | awk '/default/{print \$3}'" 2>/dev/null | tr -d '[:space:]')
-
-container run --rm -v "$(pwd):/work" -w /work \
-  -e XYNOLOG_API_URL=http://${HOST_ADDR}:14000 \
-  node:24-alpine \
-  sh -c 'npm ci --no-audit --no-fund && npx tsx skills/mark-people/script.ts'
+uv run skills/mark-people/script.py              # lists what it would read, and changes nothing
+uv run skills/mark-people/script.py --confirm    # marks them
 ```
 
-The script prints an address: open it in a browser and approve the sign-in. [Signing in](https://github.com/xynolog/docs/blob/main/builder/SIGN-IN.md) has the other ways a script can sign in.
+Give it resource ids to read only those, and `--entity-type Person` to look only for that; `--help` has the rest. It uses the sign-in that `xynoros login` keeps.
 
-Override the entity types per run with `-e ENTITY_TYPES='Person,Relative'` for a faster kin-only pass. Add `-e SEMIONT_INTERACTIVE=1 -it` to enable the confirm prompt.
+If you work in another language, follow the steps with [that language's SDK](https://github.com/xynolog/docs/blob/main/builder/README.md) and use the script as the example.
 
-(See [`ingest-corpus`'s "Run it"](../ingest-corpus/SKILL.md#run-it) for the host-gateway / networking discussion — same patterns apply.)
+## Keep to these
 
-## Output
-
-For each Biography/Subject resource, prints the count of newly-created linking annotations. Final line summarizes total across all resources.
-
-## Guidance for the AI assistant
-
-- **Descriptive references are the point.** Genealogical text leans heavily on "his father", "her sister", "the firm's senior partner" rather than always-using-formal-names. With `includeDescriptiveReferences: true` these get caught.
-- **Re-running adds annotations cumulatively.** No deduplication. Re-runs create additional annotations on the same spans. To restart, drop the resource and re-ingest.
-- **The annotations stay unresolved here.** Skill 8 (`map-relationships`) clusters and promotes to Person resources, then binds these annotations.
+- **Do not name anybody the text does not.** A mark says that a passage mentions a person. Who "his father" is comes later, from the sources.
+- **Do not bind the marks to people here.** That is `map-relationships`, which first gathers the mentions of one person together.
+- **Look before you run it again** on something already marked: list its annotations with `browse.annotations`, and tell the user what is there.

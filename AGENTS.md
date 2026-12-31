@@ -16,7 +16,7 @@ If you're an AI assistant working in this repo, this file is your orientation. T
   - `src/wikipedia.ts` — Wikipedia URL lookups + "External references" formatting (cached locally to `.cache/wikipedia/`)
   - `src/findagrave.ts` — Find a Grave search URL builder, memorial-URL extraction
   - `src/interactive.ts` — `confirm` / `pick` / `preview` helpers for tier-3 interactive checkpoints
-- **`skills/`** — eleven skills, each shipping a `SKILL.md` (orientation + frontmatter for skill-aware tools like Claude Code) plus a `script.ts` that uses `@xynolog/sdk` against the running stack.
+- **`skills/`** — eleven skills, each shipping a `SKILL.md` (orientation + frontmatter for skill-aware tools like Claude Code) plus a script that uses the Xynolog SDK against the running stack: `script.py` in `mark-people`, `script.ts` in the others.
 
 | Skill | What it does | New SDK verbs |
 |---|---|---|
@@ -111,7 +111,7 @@ Each skill's `SKILL.md` shows a `container run` invocation that:
 
 1. Mounts the repo as `/work` inside a throwaway `node:24-alpine` container.
 2. Installs `@xynolog/sdk` and `tsx` *inside* the container.
-3. Runs the skill's `script.ts` against the env-configured stack.
+3. Runs the skill's script against the env-configured stack.
 
 Apple Container, Docker, and Podman all accept the same `run --rm -v ... -w ... <image> <cmd>` form. The skills show `container run` (Apple's CLI); substitute `docker run` or `podman run` as needed. See [`skills/ingest-corpus/SKILL.md`](skills/ingest-corpus/SKILL.md) for the full networking discussion (the `HOST_ADDR` discovery probe).
 
