@@ -44,7 +44,7 @@ Before the run: prints the focus directive and target count, then `confirm`s.
 HOST_ADDR=$(container run --rm node:24-alpine sh -c "ip route | awk '/default/{print \$3}'" 2>/dev/null | tr -d '[:space:]')
 
 container run --rm -v "$(pwd):/work" -w /work \
-  -e XYNOLOG_API_URL=http://${HOST_ADDR}:4000 \
+  -e XYNOLOG_API_URL=http://${HOST_ADDR}:14000 \
   node:24-alpine \
   sh -c 'npm ci --no-audit --no-fund && npx tsx skills/assess-historical-anchors/script.ts'
 ```
