@@ -54,7 +54,7 @@ The script prints an address: open it in a browser and approve the sign-in. [Sig
 
 Run with `-it` (interactive TTY) and add `-e SEMIONT_INTERACTIVE=1` to enable the tier-3 confirm prompt.
 
-**Why the `HOST_ADDR` discovery probe:** `localhost` from inside a freshly-spawned container is its own loopback, not the host's. `xynolog start` uses the same trick to let Xynolog containers find their data services. Substitute `docker run` or `podman run` for `container run` if those are your runtimes.
+**Why the `HOST_ADDR` discovery probe:** `localhost` from inside a freshly-spawned container is its own loopback, not the host's. `xynoros start` uses the same trick to let Xynolog containers find their data services. Substitute `docker run` or `podman run` for `container run` if those are your runtimes.
 
 For Docker Desktop / Podman on macOS, replace the `HOST_ADDR` probe with `XYNOLOG_API_URL=http://host.docker.internal:4000`. For Linux Docker, `--network host` + `XYNOLOG_API_URL=http://localhost:4000` works.
 

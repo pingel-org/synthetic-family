@@ -16,4 +16,5 @@ spec:
         assessing: { provider: ollama, model: "gemma4:26b" }
         commenting: { provider: ollama, model: "gemma4:e2b" }
         tagging: { provider: ollama, model: "gemma4:e2b" }
-      yield: { provider: ollama, model: "gemma4:26b" }
+      yield:
+        resource: { provider: ollama, model: "gemma4:26b" }

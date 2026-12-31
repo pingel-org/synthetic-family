@@ -18,4 +18,5 @@ spec:
         assessing: { provider: anthropic, model: claude-sonnet-5-5 }
         commenting: { provider: anthropic, model: claude-sonnet-5-5 }
         tagging: { provider: anthropic, model: claude-sonnet-5-5 }
-      yield: { provider: anthropic, model: claude-sonnet-5-5 }
+      yield:
+        resource: { provider: anthropic, model: claude-sonnet-5-5 }
