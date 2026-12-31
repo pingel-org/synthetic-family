@@ -1,6 +1,6 @@
 # Family History Demo Dataset
 
-[![Lint](https://github.com/pingel-org/synthetic-family/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/pingel-org/synthetic-family/actions/workflows/lint.yml?query=branch%3Amain)
+[![CI](https://github.com/pingel-org/synthetic-family/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pingel-org/synthetic-family/actions/workflows/ci.yml?query=branch%3Amain)
 [![License](https://img.shields.io/github/license/pingel-org/synthetic-family)](https://github.com/pingel-org/synthetic-family/blob/main/LICENSE)
 
 Synthetic family history documents created for demonstration purposes — designed for annotation, entity recognition, and knowledge extraction.
@@ -9,9 +9,11 @@ Synthetic family history documents created for demonstration purposes — design
 
 This repository contains **synthetic family history documents** with fictional but historically plausible names, dates, locations, and events representative of typical American family histories from the mid-19th to early 20th centuries.
 
-- **Biographical narratives** — Life stories of fictional Turner family members
-- **Historical photographs** — Representative images that could appear in family collections
-- **Timeline entries** — Key life events presented in chronological format
+- **Biographies** (`bios/`) — the lives of four fictional members of the Turner family, each a dated list of events
+- **Photographs** (`photos/`) — two images of the kind a family collection holds
+- **Background articles** (`generated/`) — two short articles, on Iowa and on the grasshopper plague of the 1870s
+
+All eight are already in the knowledge base, whose record (`.xyno/`) is part of this repository, with some of their people, places and events marked.
 
 The stories reflect real historical experiences: Civil War service, westward expansion under the Homestead Act, the 1870s locust plagues, the transition from agricultural to industrial economies, and small-town American life in the late 1800s and early 1900s.
 
@@ -22,6 +24,12 @@ All content is fictional and should not be used as actual historical references.
 ## Skills
 
 This repo ships eleven skills that build a layered family / local-history KB on top of the Xynolog SDK. See [AGENTS.md](AGENTS.md) for the full design discussion.
+
+They are written for a corpus that `ingest-corpus` has loaded, and this one was loaded before that skill existed:
+
+- **Do not run `ingest-corpus` here.** It does not look for what is already loaded, and would add every file a second time.
+- **Most of the others find nothing here by themselves.** They look for resources with a type such as `Biography`, and the biographies here have none. `mark-people`, `mark-places-and-events`, `assess-historical-anchors` and `comment-life-context` can be given a resource's id instead.
+- **The knowledge base has only the nine entity types it started with.** `xynoros browse --entity-types` lists them. A skill that marks with any other is refused until `xynoros frame --entity-type <name>` adds it.
 
 | Skill | What it does |
 |---|---|
@@ -41,11 +49,35 @@ This repo ships eleven skills that build a layered family / local-history KB on 
 
 Explore this dataset using [Xynolog](https://github.com/xynolog), an open-source knowledge base platform for annotation and knowledge extraction.
 
-This repo follows the same layout and startup flow as [`kb-template`](https://github.com/Xynoros/kb-template). For setup:
+You need a container runtime, and the `xynoros` launcher:
 
-- [Quick Start](https://github.com/Xynoros/docs/blob/main/QUICK-START.md) — install the launcher and run the Xynolog stack on your machine via `xynoros start`
-- [`kb-template`](https://github.com/Xynoros/kb-template) — the layout this repo follows, including the codespace setup in `.devcontainer/`
-- Inference — `.xyno/stack/inference/` holds `anthropic` (cloud) and `ollama-gemma` (local); choose one with `xynoros start --config <name>`
+```bash
+brew install xynoros/xynoros/xynoros
+```
+
+Clone this repository, and start the knowledge base in it. `anthropic` needs your `ANTHROPIC_API_KEY`; `ollama-gemma` runs its models on your own machine instead:
+
+```bash
+git clone https://github.com/pingel-org/synthetic-family.git
+cd synthetic-family
+xynoros start --config anthropic
+```
+
+Create your account, which prompts for a password, and sign in with it:
+
+```bash
+xynoros useradd --email you@example.com
+xynoros login
+```
+
+Then look around:
+
+```bash
+xynoros browse
+xynoros match --search "grasshopper"
+```
+
+`xynoros stop` stops it. The launcher's [Quick Start](https://github.com/Xynoros/docs/blob/main/QUICK-START.md) explains each step, and [`kb-template`](https://github.com/Xynoros/kb-template) is the layout this repository follows.
 
 ### Open in Codespaces
 

@@ -74,7 +74,7 @@ async function main(): Promise<void> {
     }
 
     if (personAnnotations.length === 0) {
-      console.log('No person annotations found. Run skills/mark-people/script.ts first.');
+      console.log('No person annotations found. Run skills/mark-people/script.py first.');
       closeInteractive();
       return;
     }

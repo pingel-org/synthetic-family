@@ -52,7 +52,7 @@ container run --rm -v "$(pwd):/work" -w /work \
 
 The script prints an address: open it in a browser and approve the sign-in. [Signing in](https://github.com/xynolog/docs/blob/main/builder/SIGN-IN.md) has the other ways a script can sign in.
 
-Run with `-it` (interactive TTY) and add `-e SEMIONT_INTERACTIVE=1` to enable the tier-3 confirm prompt.
+Run with `-it` (interactive TTY) and add `--interactive` after the script's name to enable the tier-3 confirm prompt.
 
 **Why the `HOST_ADDR` discovery probe:** `localhost` from inside a freshly-spawned container is its own loopback, not the host's. `xynoros start` uses the same trick to let Xynolog containers find their data services. Substitute `docker run` or `podman run` for `container run` if those are your runtimes.
 

@@ -1,7 +1,7 @@
 /**
  * Interactive-prompt helpers for skill scripts.
  *
- * Reads `SEMIONT_INTERACTIVE=1` (env var) or `--interactive` (process.argv).
+ * Reads `--interactive` (process.argv).
  * Also requires stdin.isTTY — pipes / non-terminal stdin auto-disable interactive mode
  * even if the flag is set, so batch invocations behave predictably.
  *
@@ -12,10 +12,7 @@
 
 import * as readline from 'node:readline/promises';
 
-const INTERACTIVE = (
-  process.env.SEMIONT_INTERACTIVE === '1' ||
-  process.argv.includes('--interactive')
-) && process.stdin.isTTY === true;
+const INTERACTIVE = process.argv.includes('--interactive') && process.stdin.isTTY === true;
 
 let rl: readline.Interface | undefined;
 
