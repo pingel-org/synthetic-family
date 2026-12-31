@@ -41,11 +41,11 @@ This repo ships eleven skills that build a layered family / local-history KB on 
 
 Explore this dataset using [Xynolog](https://github.com/xynolog), an open-source knowledge base platform for annotation and knowledge extraction.
 
-This repo follows the same layout and startup flow as [`kb-template`](https://github.com/xynolog/kb-template). For setup:
+This repo follows the same layout and startup flow as [`kb-template`](https://github.com/Xynoros/kb-template). For setup:
 
-- [Quick Start](https://github.com/xynolog/docs/blob/main/builder/QUICK-START.md) — install the launcher and run the Xynolog stack on your machine via `xynolog start`
-- [`kb-template`](https://github.com/xynolog/kb-template) — the layout this repo follows, including the codespace setup in `.devcontainer/`
-- Inference — `.xynolog/stack/inference/` holds `anthropic` (cloud) and `ollama-gemma` (local); choose one with `xynolog start --config <name>`
+- [Quick Start](https://github.com/Xynoros/docs/blob/main/QUICK-START.md) — install the launcher and run the Xynolog stack on your machine via `xynoros start`
+- [`kb-template`](https://github.com/Xynoros/kb-template) — the layout this repo follows, including the codespace setup in `.devcontainer/`
+- Inference — `.xyno/stack/inference/` holds `anthropic` (cloud) and `ollama-gemma` (local); choose one with `xynoros start --config <name>`
 
 ### Open in Codespaces
 
@@ -68,7 +68,7 @@ gh codespace ports forward 3000:3000 4000:4000 8080:8080 -c <codespace>
 Nothing creates the first account for you. The codespace brings the stack up by itself; in another terminal, create the account inside it, which prompts for the password:
 
 ```bash
-gh codespace ssh -c <codespace> -- -t 'cd /workspaces/* && xynolog useradd --email you@example.com'
+gh codespace ssh -c <codespace> -- -t 'cd /workspaces/* && xynoros useradd --email you@example.com'
 ```
 
 Then open **http://localhost:3000**, add the KB in the **Knowledge Bases** panel with Host `localhost` and Port `4000`, and **Connect**: sign in at Keycloak with the email and password you just set, and give your name the first time.

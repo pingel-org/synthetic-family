@@ -1,0 +1,25 @@
+apiVersion: xynolog.org/v1alpha1
+kind: KnowledgeBase
+metadata:
+  name: knowledge-base
+spec:
+  logLevel: info
+  gateway:
+    image: ghcr.io/xynoros/xynolog-gateway:26.12.3@sha256:48e750f786d58a37426d3e35c1716c0d61d4606c072dc93a4d83397785989be2
+    resources: { limits: { memory: 2G } }
+    port: 4000
+    publicURL: http://localhost:4000
+  dispatcher:
+    image: ghcr.io/xynoros/xynolog-dispatcher:26.12.3@sha256:611cbdd29e67be63347eb05bd2d4000cb294f2dc16b477ab5d00238e0d3b2d74
+    resources: { limits: { memory: 2G } }
+  archivist:
+    image: ghcr.io/xynoros/xynolog-archivist:26.12.3@sha256:0a2d05f2082e5f70d31b34bc8dcae7bb308ffc8ef68a21367217b803241f8fbb
+    resources: { limits: { memory: 2G } }
+  messaging:
+    jobs: { type: jetstream }
+    signal: { type: nats }
+    image: nats:2.15.2-alpine@sha256:823e7f1d6d8ffe3b30dbd73d4a06bbb939acf94929f7fdf224404da7a05bafb5
+    resources: { limits: { memory: 512M } }
+  issuer:
+    shared: { accessTokenLifespan: 300 }
+    subjectClaim: sub

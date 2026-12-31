@@ -105,7 +105,7 @@ For a corpus from a different period (e.g., a 20th-century immigration archive o
 
 ## Working in containers — do not install npm packages on the host
 
-This template assumes a containerized workflow. The stack runs in containers (`xynolog start` brings it up); the skills run in containers too. There is **no need** to install Node, the SDK, or any other tooling on the host machine.
+This template assumes a containerized workflow. The stack runs in containers (`xynoros start` brings it up); the skills run in containers too. There is **no need** to install Node, the SDK, or any other tooling on the host machine.
 
 Each skill's `SKILL.md` shows a `container run` invocation that:
 
@@ -119,30 +119,30 @@ Apple Container, Docker, and Podman all accept the same `run --rm -v ... -w ... 
 
 Before running any skill, the Xynolog stack must be up. Two paths:
 
-### Local: `xynolog start`
+### Local: `xynoros start`
 
 ```bash
-brew install xynolog/xynolog/xynolog   # once
-xynolog start
+brew install xynoros/xynoros/xynoros   # once
+xynoros start
 ```
 
 Then create the account you'll sign in with (it prompts for the password):
 
 ```bash
-xynolog useradd --email you@example.com
+xynoros useradd --email you@example.com
 ```
 
-Flags: `--config anthropic` for cloud inference (requires `ANTHROPIC_API_KEY`), `--no-observe` to skip the Jaeger sidecar (on by default; traces at http://localhost:16686), `--runtime` to force a container runtime. `--config`/`--runtime` are sticky — a bare `xynolog start` repeats the last explicitly-passed values. `--help` lists all options.
+Flags: `--config anthropic` for cloud inference (requires `ANTHROPIC_API_KEY`), `--no-observe` to skip the Jaeger sidecar (on by default; traces at http://localhost:16686), `--runtime` to force a container runtime. `--config`/`--runtime` are sticky — a bare `xynoros start` repeats the last explicitly-passed values. `--help` lists all options.
 
 ### Codespaces
 
-From your machine, `xynolog start --runtime codespace --repo pingel-org/synthetic-family` creates or resumes the codespace, waits for the stack (which the codespace's own launcher runs), and forwards the KB (4000) and its Keycloak (8080), or the next free ports it prints. No account is created — make the first one; it prompts for the password:
+From your machine, `xynoros start --runtime codespace --repo pingel-org/synthetic-family` creates or resumes the codespace, waits for the stack (which the codespace's own launcher runs), and forwards the KB (4000) and its Keycloak (8080), or the next free ports it prints. No account is created — make the first one; it prompts for the password:
 
 ```bash
-xynolog useradd --repo pingel-org/synthetic-family --email you@example.com
+xynoros useradd --repo pingel-org/synthetic-family --email you@example.com
 ```
 
-`xynolog stop --repo pingel-org/synthetic-family` stops the codespace; add `--delete` to destroy it.
+`xynoros stop --repo pingel-org/synthetic-family` stops the codespace; add `--delete` to destroy it.
 
 ## Parameterization and interactivity
 
