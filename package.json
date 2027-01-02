@@ -3,7 +3,7 @@
     "@types/node": "^26.6.12",
     "@xynolog/core": "^0.8.5",
     "@xynolog/sdk": "^0.8.5",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^6.0.3"
   }
 }
